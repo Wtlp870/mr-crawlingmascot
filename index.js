@@ -9,7 +9,6 @@ const extensionName = "mr-crawlingmascot";
 const extensionFolderPath = `scripts/extensions/third-party/${extensionName}`;
 const ROOT = `/${extensionFolderPath}`;
 
-const SPRITE_COUNT = 18;
 const TICK_MS = 40; // ~25 ticks/วินาที (มาตรฐานสไตล์ Shimeji)
 
 const defaultSettings = {
@@ -77,17 +76,15 @@ function persistSettings() {
 // ---- Sprite / animation data ----
 let animData = null;
 let animByKey = {};
+let SPRITE_DATA = [];
 
-function spriteUrl(index) {
-    const idx = String(index).padStart(4, '0');
-    return `${ROOT}/sprites/${idx}.webp`;
+function getSpriteSrc(index) {
+    return SPRITE_DATA[index] || '';
 }
 
-function preloadSprites() {
-    for (let i = 0; i < SPRITE_COUNT; i++) {
-        const img = new Image();
-        img.src = spriteUrl(i);
-    }
+async function loadSpriteData() {
+    const mod = await import(`${ROOT}/sprites-data.js`);
+    SPRITE_DATA = mod.SPRITE_DATA;
 }
 
 async function loadAnimationData() {
@@ -272,7 +269,7 @@ function renderFrame() {
     el.style.height = size + 'px';
     el.style.left = state.x + 'px';
     el.style.top = state.y + 'px';
-    el.style.backgroundImage = `url("${spriteUrl(frame.sprite)}")`;
+    el.style.backgroundImage = `url("${getSpriteSrc(frame.sprite)}")`;
     el.style.transform = state.facing === 'LEFT' ? 'scaleX(-1)' : 'scaleX(1)';
     positionBubble();
 }
@@ -596,7 +593,7 @@ async function init() {
         await initSTBindings();
         loadSettings();
         await loadAnimationData();
-        preloadSprites();
+        await loadSpriteData();
         buildDOM();
         await buildSettingsUI();
 
